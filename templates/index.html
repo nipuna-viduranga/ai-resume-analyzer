@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block auth_content %}
+<div class="container d-flex align-items-center justify-content-center vh-100">
+    <div class="card p-5 shadow-lg border-0" style="max-width: 450px; width: 100%;">
+        <div class="text-center mb-4">
+            <h1 class="fw-bold"><i class="bi bi-robot text-primary mb-3 d-block" style="font-size: 3rem;"></i>AI Resume Analyzer</h1>
+            <p class="text-muted">Get AI-powered insights for your job search.</p>
+        </div>
+        
+        <div class="d-grid gap-3">
+            <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">Login to Dashboard</a>
+            <a href="{{ url_for('register') }}" class="btn btn-outline-secondary btn-lg">Create Account</a>
+        </div>
+        
+        <div class="mt-5 text-center text-muted small">
+            Powered by Creativedesign
+        </div>
+    </div>
+</div>
+{% endblock %}

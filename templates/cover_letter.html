@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold m-0"><i class="bi bi-robot text-primary me-2"></i>AI Letter Assistant</h2>
+            <p class="text-muted small">Let's craft the perfect cover letter together.</p>
+        </div>
+        <a href="{{ url_for('view_report', analysis_id=analysis_id) }}" class="btn-outline-light btn-sm">Exit Chat</a>
+    </div>
+
+    <!-- Quick Context Switcher for Cover Letter Assistant -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="glass-box bg-primary bg-opacity-5 p-3 border-0 rounded-4">
+                <form action="{{ url_for('upload_resume') }}" method="POST" enctype="multipart/form-data" class="row align-items-center g-3">
+                    <input type="hidden" name="next_tool" value="cover_letter">
+                    <div class="col-md-4 text-center text-md-start">
+                        <label class="small fw-bold text-primary opacity-75 mb-0 d-block text-uppercase">Work on a different resume?</label>
+                        <p class="small text-white m-0">Upload a new CV to restart with fresh context.</p>
+                    </div>
+                    <div class="col-md-5">
+                        <input type="file" name="resume" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary btn-sm w-100 py-2 fw-bold">
+                            <i class="bi bi-stars me-1"></i> QUICK RE-SCAN
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <!-- Chat Area -->
+        <div class="col-md-7" id="chatColumn">
+            <div class="glass-box p-0 mb-4 overflow-hidden border-0 shadow-sm">
+                <div class="chat-window" id="chatWindow">
+                    <!-- Bot greeting -->
+                    <div class="message bot-msg">
+                        Hi! I'm your AI Career Coach. I'm ready to write your cover letter, but I need a few details to make it stand out.
+                    </div>
+                </div>
+                
+                <div class="p-3 bg-white border-top">
+                    <div class="chat-input-container" id="inputContainer">
+                        <input type="text" id="userInput" class="form-control" placeholder="Type your answer here..." onkeypress="handleKeyPress(event)">
+                        <button onclick="submitAnswer()" class="btn btn-primary rounded-pill px-4" id="sendBtn">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Area (Hidden initially) -->
+        <div class="col-md-9 d-none" id="resultColumn">
+            <div class="glass-box p-5 border-0 shadow-lg position-relative" style="background: white; line-height: 1.8;">
+                <div class="position-absolute top-0 end-0 p-4 d-flex gap-2">
+                    <button onclick="copyToClipboard()" class="btn btn-light btn-sm rounded-pill shadow-sm border px-3">
+                        <i class="bi bi-clipboard me-1"></i> Copy
+                    </button>
+                    <button onclick="shareLink()" class="btn btn-primary btn-sm rounded-pill shadow-sm px-3">
+                        <i class="bi bi-share me-1"></i> Send / Share
+                    </button>
+                </div>
+                <div id="coverLetterText" style="white-space: pre-wrap; font-size: 1.1rem; color: #1e293b; margin-top: 20px;">
+                    <!-- Generating... -->
+                </div>
+                <div class="mt-5 pt-4 border-top text-center">
+                    <button onclick="restartChat()" class="btn btn-outline-secondary btn-sm rounded-pill">Start Over</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const analysisId = {{ analysis_id }};
+    const chatWindow = document.getElementById('chatWindow');
+    const userInput = document.getElementById('userInput');
+    const inputContainer = document.getElementById('inputContainer');
+    const chatColumn = document.getElementById('chatColumn');
+    const resultColumn = document.getElementById('resultColumn');
+    const letterText = document.getElementById('coverLetterText');
+
+    const steps = [
+        { q: "First, what's the **Company Name** and the **Hiring Manager's name** (if you know it)?", key: "company_info" },
+        { q: "Great! Is there a **specific project or achievement** from your resume you'd like me to highlight most?", key: "highlight_project" },
+        { q: "Finally, what's the **#1 reason** you're the best fit for this role?", key: "why_fit" }
+    ];
+
+    let currentStep = 0;
+    const answers = {};
+
+    function addMessage(text, isBot = true) {
+        const msg = document.createElement('div');
+        msg.className = `message ${isBot ? 'bot-msg' : 'user-msg animate-in'}`;
+        msg.innerHTML = text;
+        chatWindow.appendChild(msg);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function addTypingIndicator() {
+        const id = 'typing-' + Date.now();
+        const msg = document.createElement('div');
+        msg.id = id;
+        msg.className = 'message bot-msg';
+        msg.innerHTML = '<div class="typing-dot"></div> <div class="typing-dot" style="animation-delay: 0.2s"></div> <div class="typing-dot" style="animation-delay: 0.4s"></div>';
+        chatWindow.appendChild(msg);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        return id;
+    }
+
+    function handleKeyPress(e) {
+        if (e.key === 'Enter') submitAnswer();
+    }
+
+    async function submitAnswer() {
+        const val = userInput.value.trim();
+        if (!val) return;
+
+        addMessage(val, false);
+        answers[steps[currentStep].key] = val;
+        userInput.value = '';
+        currentStep++;
+
+        if (currentStep < steps.length) {
+            setTimeout(() => {
+                addMessage(steps[currentStep].q);
+            }, 600);
+        } else {
+            generateFinalLetter();
+        }
+    }
+
+    async function generateFinalLetter() {
+        showLoader(); // Show the global professional loader
+        inputContainer.style.display = 'none';
+        const typingId = addTypingIndicator();
+        
+        try {
+            const response = await fetch('/api/generate-cover-letter', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    analysis_id: analysisId,
+                    extra_info: answers
+                })
+            });
+            const data = await response.json();
+            
+            document.getElementById(typingId).remove();
+            showResult(data.letter);
+        } catch (err) {
+            addMessage("Oops! Something went wrong. Please try again.");
+        }
+    }
+
+    function showResult(text) {
+        chatColumn.classList.add('d-none');
+        resultColumn.classList.remove('d-none');
+        letterText.innerText = text;
+    }
+
+    function restartChat() {
+        location.reload();
+    }
+
+    function copyToClipboard() {
+        navigator.clipboard.writeText(letterText.innerText).then(() => {
+            alert('Cover letter copied! 🚀');
+        });
+    }
+
+    function shareLink() {
+        if (navigator.share) {
+            navigator.share({
+                title: 'My Cover Letter',
+                text: letterText.innerText,
+                url: window.location.href
+            }).catch(console.error);
+        } else {
+            // Fallback: Mailto
+            window.location.href = `mailto:?subject=My Cover Letter&body=${encodeURIComponent(letterText.innerText)}`;
+        }
+    }
+
+    // Start initial question
+    setTimeout(() => {
+        addMessage(steps[0].q);
+    }, 1000);
+</script>
+{% endblock %}

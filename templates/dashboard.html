@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="animate-in">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div class="col-12 col-md-auto">
+            <h1 class="fw-bold h2 mb-1 main-header-text">Unified Command Center</h1>
+            <p class="text-gray main-header-text opacity-75">Welcome back, {{ current_user.username }}! Ready to analyze?</p>
+        </div>
+        <div class="d-flex gap-3 ms-auto">
+            <!-- Redundant assistant button removed as requested -->
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Stats Summary -->
+        <div class="col-12 d-flex flex-column flex-md-row gap-3 gap-md-4" style="grid-column: span 12;">
+            <div class="stat-pill flex-grow-1 glass-box p-3">
+                <div class="pill-icon d-flex" style="background: linear-gradient(135deg, #4f46e5, #818cf8);"><i class="bi bi-file-earmark-check-fill"></i></div>
+                <div>
+                    <div class="text-muted small fw-bold">TOTAL ANALYZED</div>
+                    <h3 class="m-0 fw-bold">{{ analyses|length }}</h3>
+                </div>
+            </div>
+            <div class="stat-pill flex-grow-1 glass-box p-3">
+                <div class="pill-icon d-flex" style="background: linear-gradient(135deg, #10b981, #3b82f6);"><i class="bi bi-award-fill"></i></div>
+                <div>
+                    <div class="text-muted small fw-bold">AVERAGE SCORE</div>
+                    <h3 class="m-0 fw-bold">
+                        {% if analyses %}
+                            {{ (analyses|map(attribute='score')|sum / analyses|length)|round|int }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- HR Master Mode (Advanced) -->
+        <div class="col-12 glass-box border-0 shadow-sm" style="background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);">
+            <div class="row align-items-center">
+                <div class="col-md-7">
+                    <h4 class="fw-bold text-dark mb-2"><i class="bi bi-lightning-fill text-warning me-2"></i>HR Master Mode</h4>
+                    <p class="text-muted">Recruiters: Upload multiple resumes and let AI rank them for a specific role instantly.</p>
+                    <form action="{{ url_for('bulk_analyze') }}" method="POST" enctype="multipart/form-data" class="row g-3 mt-2">
+                        <div class="col-md-6">
+                            <label class="small fw-bold text-muted mb-1">SELECT MULTIPLE CVs</label>
+                            <input type="file" name="resumes" class="form-control" multiple required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-bold text-muted mb-1">TARGET JOB DESCRIPTION</label>
+                            <textarea name="job_description" class="form-control" rows="1" placeholder="Paste JD here..." required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-dark w-100 py-2 rounded-3 fw-bold">
+                                <i class="bi bi-funnel-fill me-2"></i> START BATCH RANKING
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-md-5 text-center d-none d-md-block">
+                    <!-- Custom AI Scanning Animation Engine -->
+                    <div class="ai-animation-container">
+                        <div class="ai-pulse-ring"></div>
+                        <div class="ai-pulse-ring ai-pulse-ring-2"></div>
+                        <div class="ai-scanner-line"></div>
+                        <svg class="ai-doc-svg" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="100" height="120" rx="10" fill="#ffffff" />
+                            <rect x="15" y="20" width="70" height="8" rx="4" fill="#e2e8f0" />
+                            <rect x="15" y="35" width="70" height="8" rx="4" fill="#e2e8f0" />
+                            <rect x="15" y="50" width="40" height="8" rx="4" fill="#e2e8f0" />
+                            <rect x="15" y="75" width="70" height="2" rx="1" fill="#4f46e5" opacity="0.4" />
+                            <path d="M15 90H85M15 100H60" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" />
+                        </svg>
+                        <!-- Floating Particles -->
+                        <div class="ai-particle" style="top: 20%; left: 10%; --x: 40px; --y: -60px;"></div>
+                        <div class="ai-particle" style="top: 80%; left: 80%; --x: -50px; --y: -80px; animation-delay: 1s;"></div>
+                        <div class="ai-particle" style="top: 40%; left: 90%; --x: -30px; --y: -100px; animation-delay: 2s;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Latest Analysis Quick View -->
+        <div class="quick-analysis-card glass-box">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Latest Insight</h5>
+                {% if latest_analysis %}
+                <a href="{{ url_for('view_report', analysis_id=latest_analysis.id) }}" class="small text-accent text-decoration-none fw-bold">View Full Report <i class="bi bi-arrow-right"></i></a>
+                {% endif %}
+            </div>
+
+            {% if latest_analysis %}
+            <div class="row align-items-center mb-4">
+                <div class="col-md-5 text-center">
+                    <div class="score-display">{{ latest_analysis.score }}%</div>
+                    <div class="text-muted small fw-bold">ATS SCORE</div>
+                </div>
+                <div class="col-md-7 border-start border-secondary border-opacity-10">
+                    <h6 class="fw-bold text-success small mb-2">TOP STRENGTH</h6>
+                    <p class="small text-muted mb-3">{{ latest_analysis.strengths[0] if latest_analysis.strengths else 'Analyzing...' }}</p>
+                    
+                    <h6 class="fw-bold text-info small mb-2">IDENTIFIED SKILLS</h6>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for skill in latest_analysis.skills_json[:6] %}
+                        <span class="skill-bubble">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-activity fs-1 text-muted opacity-25 d-block mb-2"></i>
+                <p class="text-muted small">No data yet. Upload a resume to see insights here.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Integrated Upload Form -->
+        <div class="upload-card glass-box">
+            <h5 class="fw-bold mb-4">Analyze New CV</h5>
+            <form action="{{ url_for('upload_resume') }}" method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label small text-gray fw-bold">SELECT FILE</label>
+                    <input type="file" name="resume" class="form-control" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small text-gray fw-bold">MATCHING JD (OPTIONAL)</label>
+                    <textarea name="job_description" class="form-control" rows="2" placeholder="Paste JD..."></textarea>
+                </div>
+                <button type="submit" class="btn-premium w-100">
+                    <i class="bi bi-stars me-2"></i> START AI SCAN
+                </button>
+            </form>
+        </div>
+
+        <!-- History Command Center -->
+        <div class="history-card glass-box p-0 overflow-hidden">
+            <div class="p-4 border-bottom">
+                <h5 class="fw-bold m-0"><i class="bi bi-clock-history me-2"></i>Recent History</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">DATE</th>
+                            <th>SCORE</th>
+                            <th>MATCH</th>
+                            <th>SKILLS</th>
+                            <th class="text-end pe-4">ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in analyses %}
+                        <tr>
+                            <td class="ps-4 text-muted small">{{ item.created_at.strftime('%d %b, %H:%M') }}</td>
+                            <td><span class="text-primary fw-bold">{{ item.score }}%</span></td>
+                            <td>
+                                <div class="progress" style="width: 80px; height: 6px; background-color: #e2e8f0;">
+                                    <div class="progress-bar" style="width:{{ item.job_match_score or 0 }}%"></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    {% for s in item.skills_json[:3] %}
+                                    <span class="skill-bubble">{{ s }}</span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="{{ url_for('view_report', analysis_id=item.id) }}" class="btn-outline-light btn-sm py-1 px-3">Details</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

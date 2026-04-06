@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block auth_content %}
+<div class="row g-0 vh-100">
+    <!-- Visual Side (Animation) -->
+    <div class="col-lg-7 d-none d-lg-block">
+        <div class="auth-visual-container">
+            <!-- Professional Native SVG Illustration -->
+            <svg class="human-ai-svg" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+                <!-- Abstract Data Circles -->
+                <circle cx="250" cy="250" r="200" fill="none" class="data-stream" />
+                <circle cx="250" cy="250" r="160" fill="none" class="data-stream" style="animation-duration: 15s; stroke-dasharray: 20 10;" />
+                
+                <!-- Human Character Base (Simplified Premium SVG) -->
+                <path d="M250,150 Q280,150 280,180 T250,210 Q220,210 220,180 T250,150" fill="#e2e8f0" opacity="0.9" /> <!-- Head -->
+                <path d="M180,280 Q250,250 320,280 L350,450 H150 Z" fill="#4f46e5" /> <!-- Body / Suit -->
+                
+                <!-- Neural Nodes -->
+                <circle cx="250" cy="180" r="6" class="neural-core" />
+                <path d="M250,180 L220,100 M250,180 L280,100 M250,180 L350,200" stroke="#4f46e5" stroke-width="1.5" opacity="0.4" />
+                <circle cx="220" cy="100" r="4" fill="#4f46e5" opacity="0.6" />
+                <circle cx="280" cy="100" r="4" fill="#6366f1" />
+                <circle cx="350" cy="200" r="4" fill="#818cf8" />
+            </svg>
+            
+            <div class="text-center mt-5 px-5">
+                <h1 class="text-white fw-bold display-5 mb-3">CV Intel One</h1>
+                <p class="text-white opacity-75 fs-5">Experience the future of talent acquisition with <br> 100% accurate AI-powered resume intelligence.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Side -->
+    <div class="col-lg-5 d-flex align-items-center justify-content-center bg-white">
+        <div class="auth-card-glass w-100" style="max-width: 480px;">
+            <div class="text-center mb-5">
+                <div class="d-inline-flex align-items-center justify-content-center p-3 rounded-circle bg-primary bg-opacity-10 mb-4" style="width: 70px; height: 70px;">
+                    <i class="bi bi-shield-lock-fill text-primary fs-2"></i>
+                </div>
+                <h2 class="fw-bold text-dark">Welcome Back</h2>
+                <p class="text-muted">Sign in to access your AI Command Center</p>
+            </div>
+
+            <form method="POST">
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-person text-muted"></i></span>
+                        <input type="text" name="username" class="form-control bg-light border-0 py-3" placeholder="Enter your username" required>
+                    </div>
+                </div>
+                
+                <div class="mb-5">
+                    <label class="form-label small fw-bold text-muted text-uppercase d-flex justify-content-between">
+                        <span>Password</span>
+                        <a href="#" class="text-decoration-none text-primary fw-bold" style="font-size: 0.75rem;">Forgot?</a>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-lock text-muted"></i></span>
+                        <input type="password" name="password" class="form-control bg-light border-0 py-3" placeholder="Enter your password" required>
+                    </div>
+                </div>
+
+                <div class="d-grid mb-4">
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill py-3 fw-bold shadow-lg">
+                        GENERATE ACCESS <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+                </div>
+
+                <p class="text-center text-muted m-0">
+                    New to CV Intel? <a href="{{ url_for('register') }}" class="text-primary fw-bold text-decoration-none ms-1">Create Account</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

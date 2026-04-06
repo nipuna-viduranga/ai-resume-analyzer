@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CV Intel | AI Analyzer{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <!-- Mobile Top Header -->
+    <header class="mobile-top-header">
+        <a href="{{ url_for('dashboard') }}" class="mobile-logo">
+            <i class="bi bi-cpu-fill text-primary me-2"></i>CV Intel
+        </a>
+        <div id="mobileStatusContainer" class="d-flex align-items-center gap-2 bg-white px-3 py-1 rounded-pill shadow-sm">
+            <div class="status-dot-pulse"></div>
+            <span class="text-black fw-bold" style="font-size: 0.7rem; letter-spacing: 0.05rem;">ACTIVE CV</span>
+        </div>
+    </header>
+
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <i class="bi bi-cpu-fill"></i>
+            <span>CV Intel</span>
+        </div>
+        <div class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">
+                <i class="bi bi-grid-1x2-fill"></i> Dashboard
+            </a>
+            <a href="{{ url_for('dashboard') }}#upload" class="fw-bold text-white mb-4" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1);">
+                <i class="bi bi-plus-circle-fill text-primary"></i> New Scan
+            </a>
+            
+            <div class="mt-4 mb-2 small text-white text-uppercase fw-bold px-3" style="font-size: 0.75rem; letter-spacing: 0.08rem; margin-top: 1.5rem !important; opacity: 0.9;">
+                Active Resume
+            </div>
+            <div class="px-3 mb-4">
+                <select id="cvSwitcher" class="form-select form-select-sm bg-dark text-white border-secondary opacity-75" style="font-size: 0.75rem;" onchange="switchCV(this.value)">
+                    <option disabled {% if not latest_analysis_id %}selected{% endif %}>--- Active CV Here ---</option>
+                    {% for ra in recent_analyses %}
+                    <option value="{{ ra.id }}" {% if ra.id == latest_analysis_id %}selected{% endif %}>
+                        {{ ra.filename[:20] }}{% if ra.filename|length > 20 %}...{% endif %}
+                    </option>
+                    {% endfor %}
+                    {% if not recent_analyses %}
+                    <option disabled>No resumes yet</option>
+                    {% endif %}
+                </select>
+            </div>
+
+            <a href="#" id="sideLinkInterview" onclick="goToTool('interview-prep')" 
+               class="{{ 'active' if request.endpoint == 'interview_prep' }} {{ 'opacity-50 pointer-events-none' if not latest_analysis_id }}">
+                <i class="bi bi-question-circle-fill"></i> Interview Questions
+            </a>
+
+            <a href="#" id="sideLinkCover" onclick="goToTool('cover-letter')" 
+               class="{{ 'active' if request.endpoint == 'cover_letter' }} {{ 'opacity-50 pointer-events-none' if not latest_analysis_id }}">
+                <i class="bi bi-file-earmark-text-fill"></i> Cover Letter
+            </a>
+
+            <a href="{{ url_for('bulk_analyze') }}" 
+               class="{{ 'active' if request.endpoint == 'bulk_analyze' }}">
+                <i class="bi bi-layers-fill"></i> Bulk Ranker
+            </a>
+            <div class="mt-5 pt-5">
+                <a href="{{ url_for('logout') }}" class="text-danger">
+                    <i class="bi bi-power"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="main-view">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-info border-0 shadow-sm rounded-4 animate-in" role="alert">
+                        <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </div>
+    {% else %}
+        {% block auth_content %}{% endblock %}
+    {% endif %}
+
+    <!-- Global AI Loader -->
+    <div id="globalLoader">
+        <div class="loader-ai-core"></div>
+        <div class="loader-text" id="loaderText">AI is Thinking...</div>
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <footer class="footer-ribbon">
+        Powered by <span class="fw-bold text-white">Creativedesigns - Nipuna Viduranga</span>
+    </footer>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+        <a href="{{ url_for('dashboard') }}" class="nav-item-mobile {{ 'active' if request.endpoint == 'dashboard' }}">
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('interview_prep', analysis_id=latest_analysis_id) if latest_analysis_id else url_for('dashboard') }}" class="nav-item-mobile {{ 'active' if request.endpoint == 'interview_prep' }}">
+            <i class="bi bi-chat-dots-fill"></i>
+            <span>Interview</span>
+        </a>
+        <a href="{{ url_for('cover_letter', analysis_id=latest_analysis_id) if latest_analysis_id else url_for('dashboard') }}" class="nav-item-mobile {{ 'active' if request.endpoint == 'cover_letter' }}">
+            <i class="bi bi-file-earmark-text-fill"></i>
+            <span>Letter</span>
+        </a>
+        <a href="{{ url_for('bulk_analyze') }}" class="nav-item-mobile {{ 'active' if request.endpoint == 'bulk_analyze' }}">
+            <i class="bi bi-lightning-fill"></i>
+            <span>Bulk</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="nav-item-mobile text-danger">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+        </a>
+    </nav>
+    {% endif %}
+
+    <!-- CV Intel Assistant Widget -->
+    <div class="assistant-badge" id="assistantBadge" onclick="toggleAssistant()">
+        <i class="bi bi-chat-heart-fill fs-4"></i>
+    </div>
+
+    <div class="assistant-widget shadow-lg" id="assistantWidget">
+        <div class="assistant-header">
+            <div class="d-flex align-items-center gap-2">
+                <div class="bg-primary rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
+                    <i class="bi bi-robot text-white" style="font-size: 0.7rem;"></i>
+                </div>
+                <span class="fw-bold">CV Assistant</span>
+            </div>
+            <button onclick="toggleAssistant()" class="btn-close btn-close-white btn-sm shadow-none"></button>
+        </div>
+        <div class="assistant-chat" id="assistantChat">
+            <div class="message bot-msg">
+                Hello! I'm your **CV Intel Assistant**. I'm here to help you get the most out of our AI tools. How can I help you today?
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <button onclick="askAssistant('How do I analyze a resume?')" class="btn btn-sm btn-outline-primary rounded-pill bg-white px-3" style="font-size: 0.7rem;">How to analyze?</button>
+                <button onclick="askAssistant('What is HR Master Mode?')" class="btn btn-sm btn-outline-primary rounded-pill bg-white px-3" style="font-size: 0.7rem;">What is Bulk Ranking?</button>
+                <button onclick="askAssistant('Can I create cover letters?')" class="btn btn-sm btn-outline-primary rounded-pill bg-white px-3" style="font-size: 0.7rem;">Cover Letters?</button>
+            </div>
+        </div>
+        <div class="assistant-input">
+            <input type="text" id="assistantInput" class="form-control form-control-sm border-0 bg-light" placeholder="Ask about CV Intel..." onkeypress="handleAssistantKey(event)">
+            <button onclick="submitAssistantQuery()" class="btn btn-primary btn-sm rounded-circle" style="width: 32px; height: 32px;">
+                <i class="bi bi-send-fill" style="font-size: 0.8rem;"></i>
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <script>
+        const loaderMessages = [
+            "AI is Thinking...",
+            "Analyzing Resume Structure...",
+            "Extracting Key Skills...",
+            "Evaluating Experience...",
+            "Generating Professional Insights...",
+            "Matching with Job Profile...",
+            "Almost there..."
+        ];
+
+        function showLoader(customMsg = null) {
+            const loader = document.getElementById('globalLoader');
+            const lText = document.getElementById('loaderText');
+            loader.style.display = 'flex';
+            
+            let i = 0;
+            if (customMsg) {
+                lText.innerText = customMsg;
+            } else {
+                setInterval(() => {
+                    lText.innerText = loaderMessages[i % loaderMessages.length];
+                    i++;
+                }, 2500);
+            }
+        }
+
+        // Auto-attach to all forms
+        document.addEventListener('submit', function(e) {
+            // Don't show for chat-style submissions which are handled by JS anyway
+            if (e.target.id !== 'authForm' && !e.target.classList.contains('no-loader')) {
+                showLoader();
+            }
+        });
+
+        function switchCV(analysisId) {
+            // Update UI links or redirect if we are already in a tool
+            const currentPath = window.location.pathname;
+            if (currentPath.includes('/interview-prep/') || currentPath.includes('/cover-letter/') || currentPath.includes('/report/')) {
+                const tool = currentPath.split('/')[1];
+                window.location.href = `/${tool}/${analysisId}`;
+            }
+        }
+
+        function goToTool(toolName) {
+            const analysisId = document.getElementById('cvSwitcher').value;
+            if (analysisId) {
+                window.location.href = `/${toolName}/${analysisId}`;
+            }
+        }
+
+        /* Assistant Logic */
+        const assistantWidget = document.getElementById('assistantWidget');
+        const assistantBadge = document.getElementById('assistantBadge');
+        const assistantChat = document.getElementById('assistantChat');
+        const assistantInput = document.getElementById('assistantInput');
+
+        function toggleAssistant() {
+            if (assistantWidget.style.display === 'flex') {
+                assistantWidget.style.display = 'none';
+                assistantBadge.style.display = 'flex';
+            } else {
+                assistantWidget.style.display = 'flex';
+                assistantBadge.style.display = 'none';
+                assistantInput.focus();
+            }
+        }
+
+        function addAssistantMsg(text, isBot = true) {
+            const msg = document.createElement('div');
+            msg.className = `message ${isBot ? 'bot-msg' : 'user-msg animate-in'}`;
+            msg.innerHTML = text;
+            assistantChat.appendChild(msg);
+            assistantChat.scrollTop = assistantChat.scrollHeight;
+        }
+
+        function handleAssistantKey(e) {
+            if (e.key === 'Enter') submitAssistantQuery();
+        }
+
+        function askAssistant(query) {
+            assistantInput.value = query;
+            submitAssistantQuery();
+        }
+
+        async function submitAssistantQuery() {
+            const query = assistantInput.value.trim();
+            if (!query) return;
+
+            addAssistantMsg(query, false);
+            assistantInput.value = '';
+
+            const typingId = 'typing-' + Date.now();
+            const typingMsg = document.createElement('div');
+            typingMsg.id = typingId;
+            typingMsg.className = 'message bot-msg';
+            typingMsg.innerHTML = '<div class="typing-dot"></div> <div class="typing-dot" style="animation-delay: 0.2s"></div> <div class="typing-dot" style="animation-delay: 0.4s"></div>';
+            assistantChat.appendChild(typingMsg);
+            assistantChat.scrollTop = assistantChat.scrollHeight;
+
+            try {
+                const response = await fetch('/api/chat-assistant', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+                const data = await response.json();
+                document.getElementById(typingId).remove();
+                addAssistantMsg(data.response);
+            } catch (err) {
+                document.getElementById(typingId).remove();
+                addAssistantMsg("I'm sorry, I'm having trouble connecting right now. Please try again later.");
+            }
+        }
+    </script>
+</body>
+</html>

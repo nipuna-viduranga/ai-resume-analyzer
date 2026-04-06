@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold h2 mb-1 main-header-text">HR Master Mode</h1>
+            <p class="text-gray main-header-text opacity-75">Bulk Analysis & Talent Ranking</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn-outline-light text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="glass-box border-0 shadow-sm p-5" style="background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <h4 class="fw-bold text-dark mb-3"><i class="bi bi-lightning-fill text-warning me-2"></i>Bulk Resume Ranker</h4>
+                <p class="text-muted mb-4">Upload multiple resumes and provide a target Job Description. AI will automatically parse, evaluate, and rank them to find your best fit instantly.</p>
+                
+                <form action="{{ url_for('bulk_analyze') }}" method="POST" enctype="multipart/form-data" class="row g-4">
+                    <div class="col-12">
+                        <label class="small fw-bold text-muted mb-2 text-uppercase">1. Select Multiple CVs (PDF/DOCX)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-files"></i></span>
+                            <input type="file" name="resumes" class="form-control border-start-0" multiple required>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <label class="small fw-bold text-muted mb-2 text-uppercase">2. Target Job Description</label>
+                        <textarea name="job_description" class="form-control" rows="6" placeholder="Paste the job requirements here to rank candidates against..." required></textarea>
+                    </div>
+                    
+                    <div class="col-12 pt-2">
+                        <button type="submit" class="btn-premium w-100 py-3 rounded-3 fw-bold">
+                            <i class="bi bi-funnel-fill me-2"></i> RUN AI RANKING ENGINE
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-md-5 text-center d-none d-md-block">
+                <div class="p-4 bg-white rounded-5 shadow-sm border border-opacity-10">
+                    <!-- Custom AI Scanning Animation Engine -->
+                    <div class="ai-animation-container">
+                        <div class="ai-pulse-ring"></div>
+                        <div class="ai-pulse-ring ai-pulse-ring-2"></div>
+                        <div class="ai-scanner-line"></div>
+                        <svg class="ai-doc-svg" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="100" height="120" rx="10" fill="#ffffff" />
+                            <rect x="15" y="20" width="70" height="8" rx="4" fill="#e2e8f0" />
+                            <rect x="15" y="35" width="70" height="8" rx="4" fill="#e2e8f0" />
+                            <rect x="15" y="50" width="40" height="8" rx="4" fill="#e2e8f0" />
+                            <rect x="15" y="75" width="70" height="2" rx="1" fill="#4f46e5" opacity="0.4" />
+                            <path d="M15 90H85M15 100H60" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" />
+                        </svg>
+                        <!-- Floating Particles -->
+                        <div class="ai-particle" style="top: 20%; left: 10%; --x: 40px; --y: -60px;"></div>
+                        <div class="ai-particle" style="top: 80%; left: 80%; --x: -50px; --y: -80px; animation-delay: 1s;"></div>
+                        <div class="ai-particle" style="top: 40%; left: 90%; --x: -30px; --y: -100px; animation-delay: 2s;"></div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill small mb-2">Advanced Feature</div>
+                        <p class="small text-muted">Powered by Gemini Pro's multi-context reasoning for precise talent matching.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

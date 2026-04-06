@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="animate-up">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-bold mb-1">Job Profiles</h2>
+            <p class="text-muted">Create and manage target job qualifications.</p>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addJobModal">
+            <i class="bi bi-plus-lg me-2"></i>Create New Profile
+        </button>
+    </div>
+
+    <div class="row">
+        {% for job in jobs %}
+        <div class="col-md-6 mb-4">
+            <div class="card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h5 class="fw-bold mb-0 text-primary">{{ job.title }}</h5>
+                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 badge-custom">
+                        Created {{ job.created_at.strftime('%Y-%m-%d') }}
+                    </span>
+                </div>
+                <p class="text-muted small mb-4 text-truncate-3">{{ job.description }}</p>
+                
+                <div class="mt-auto">
+                    <h6 class="fw-bold small text-uppercase opacity-50 mb-2">Qualifications</h6>
+                    <p class="small mb-4">{{ job.qualifications }}</p>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-light w-100">Edit Details</button>
+                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% if not jobs %}
+        <div class="col-12 text-center py-5 opacity-50">
+            <i class="bi bi-briefcase fs-1 d-block mb-3"></i>
+            <p>No job profiles created yet. Create one to enable specialized CV matching.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add Job Modal -->
+<div class="modal fade" id="addJobModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title fw-bold">New Job Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Job Title</label>
+                        <input type="text" name="title" class="form-control bg-dark border-secondary text-white" placeholder="e.g. Senior Python Developer" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Job Description</label>
+                        <textarea name="description" class="form-control bg-dark border-secondary text-white" rows="3" placeholder="Paste the full job description here..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Key Qualifications</label>
+                        <textarea name="qualifications" class="form-control bg-dark border-secondary text-white" rows="2" placeholder="List core skills or certificates required..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Job Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

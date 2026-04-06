@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="animate-up">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">AI Resume Optimizer</h2>
+            <p class="text-muted">Optimized version of your CV for target matching.</p>
+        </div>
+        <a href="{{ url_for('view_report', analysis_id=analysis_id) }}" class="btn btn-outline-light">Back to Report</a>
+    </div>
+
+    <div class="card p-5 glass-card">
+        <h5 class="fw-bold mb-4 text-primary">Generated Optimization</h5>
+        <div class="bg-dark p-4 rounded-4 border border-secondary text-light shadow-inner" style="white-space: pre-wrap; font-family: 'Courier New', Courier, monospace;">
+{{ rewrite }}
+        </div>
+        
+        <div class="mt-4 d-flex gap-3">
+            <button class="btn btn-primary" onclick="copyToClipboard()">
+                <i class="bi bi-clipboard me-2"></i>Copy to Clipboard
+            </button>
+            <button class="btn btn-outline-light">Download as Text</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard() {
+    const text = `{{ rewrite|replace('\n', '\\n')|replace('\'', '\\\'') }}`;
+    navigator.clipboard.writeText(text).then(() => {
+        alert("Copied to clipboard!");
+    });
+}
+</script>
+{% endblock %}
